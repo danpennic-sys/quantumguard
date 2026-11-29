@@ -1,7 +1,7 @@
 # QuantumGuard — Marketing Hub
 
 **Status:** Source and `v1.0.0` are public. Operator Pack checkout is **live**. One-time link charges $490. Yearly link charges $1,495. Do not publish a list price the link does not charge.  
-**Product truth:** v1 is classical (Ed25519), deterministic, offline. PQC is reserved, not shipped.
+**Product truth:** v1 is classical (Ed25519), deterministic, offline. Opt-in PQC path calls the real `qg-mldsa65` crate and does not change the v1 verdict. It is not a product quantum-resistance claim until a release process locks it.
 
 ---
 
