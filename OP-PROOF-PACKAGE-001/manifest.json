@@ -1,0 +1,8 @@
+{
+  "schema": "OP-PROOF-PACKAGE-001",
+  "revision": "0.1",
+  "status": "PROPOSED",
+  "generated": "2026-11-29T02:36:41Z",
+  "generator": "generator/main.go",
+  "note": "Generated package. Not locked. Does not mark itself verified."
+}
