@@ -1,0 +1,12 @@
+{
+  "verdict": "PASS",
+  "code": "OK",
+  "reason": "valid",
+  "pqc": {
+    "verdict": "PASS",
+    "code": "OK",
+    "reason": "valid",
+    "alg": "ml-dsa-65",
+    "stub": false
+  }
+}
