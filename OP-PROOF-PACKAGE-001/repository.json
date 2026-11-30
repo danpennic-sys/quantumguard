@@ -1,0 +1,7 @@
+{
+  "repository": "danpennic-sys/quantumguard",
+  "branch": "main",
+  "commit": "5b971e1bdf31ee439dd9c376f777edbf99a3b832",
+  "commit_message": "Plumb v1.Code into Combined envelope; update v2 goldens (#6)",
+  "inspected": "2026-11-29T02:36:41Z"
+}

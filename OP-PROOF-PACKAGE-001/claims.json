@@ -1,0 +1,14 @@
+{
+  "claims": [
+    {
+      "claim": "Package generated from current commit",
+      "does_not_support": "independent verification or production readiness",
+      "supported_by": "generator execution"
+    }
+  ],
+  "explicit_non_claims": [
+    "Not production-ready",
+    "Not independently verified",
+    "Generator does not set package disposition to VERIFIED"
+  ]
+}
