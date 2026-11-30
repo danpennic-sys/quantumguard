@@ -37,6 +37,12 @@ Normative docs:
 |-----------------------------------|-----------------------|
 | ML-DSA-65 decision                | LOCKED                |
 | Type-Prefixed / versioned design  | DOCUMENTED            |
+| `CONTRACT-PQC-1.md`               | WRITTEN (stub)        |
+| `verifier/v2` package             | STUB SHIPPED          |
+| CLI `--pqc` / HTTP `?pqc=true`    | SHIPPED (opt-in stub) |
+| Envelope goldens (`vectors/v2`)   | SHIPPED               |
+| filippo.io/mldsa integration      | NOT STARTED           |
+| Actual ML-DSA-65 verification     | NOT STARTED           |
 | `CONTRACT-PQC-1.md`               | WRITTEN               |
 | `verifier/v2` package             | REAL PATH SHIPPED     |
 | CLI `--pqc` / HTTP `?pqc=true`    | SHIPPED (opt-in real) |
