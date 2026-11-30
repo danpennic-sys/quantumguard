@@ -1,8 +1,11 @@
 package v2
 
 import (
+	"encoding/hex"
 	"encoding/json"
 	"io"
+	"os"
+	"os/exec"
 
 	"quantumguard/verifier"
 )
@@ -30,45 +33,51 @@ type Combined struct {
 
 const (
 	algMLDSA65      = "ml-dsa-65"
-	stubReason      = "pqc-1 stub: ML-DSA-65 not implemented"
 	canonicalPrefix = "canonical_bytes: "
 )
 
-// VerifyPQC is the deterministic PQC-1 stub.
-//
-// It always signs/verifies via verifier.CanonicalBytes (the same message
-// bytes v1 uses as its Ed25519 input). Real ML-DSA-65 is not implemented:
-// a well-formed message yields INDETERMINATE with a fixed stub reason.
+// VerifyPQC calls the real qg-mldsa65-verify binary.
+// Message is only verifier.CanonicalBytes (32-byte payload_hash).
+// Missing binary or non-JSON output fails closed to INDETERMINATE.
+// stub is always false on this path.
 func VerifyPQC(data []byte) Result {
 	msg, err := verifier.CanonicalBytes(data)
+	if err != nil || len(msg) != 32 {
+		reason := "canonical_bytes error"
+		if err != nil {
+			reason = canonicalPrefix + err.Error()
+		}
+		return Result{Verdict: verifier.INDETERMINATE, Reason: reason, Alg: algMLDSA65, Stub: false}
+	}
+
+	var b struct {
+		PublicKey string `json:"public_key"`
+		Signature string `json:"signature"`
+	}
+	if json.Unmarshal(data, &b) != nil || b.PublicKey == "" || b.Signature == "" {
+		return Result{Verdict: verifier.INDETERMINATE, Code: "E_PQC_MALFORMED", Reason: "missing public_key or signature", Alg: algMLDSA65, Stub: false}
+	}
+
+	bin := os.Getenv("QG_MLDSA65_BIN")
+	if bin == "" {
+		bin = "qg-mldsa65-verify"
+	}
+	cmd := exec.Command(bin, "--pk", b.PublicKey, "--sig", b.Signature, "--hash", hex.EncodeToString(msg))
+	out, err := cmd.Output()
 	if err != nil {
-		return Result{
-			Verdict: verifier.INDETERMINATE,
-			Reason:  canonicalPrefix + err.Error(),
-			Alg:     algMLDSA65,
-			Stub:    true,
-		}
+		return Result{Verdict: verifier.INDETERMINATE, Code: "E_PQC_UNAVAILABLE", Reason: "qg-mldsa65-verify: " + err.Error(), Alg: algMLDSA65, Stub: false}
 	}
-	// CanonicalBytes already enforces 32-byte payload_hash. Re-check so
-	// this path cannot skip the canonical message.
-	if len(msg) != 32 {
-		return Result{
-			Verdict: verifier.INDETERMINATE,
-			Reason:  canonicalPrefix + "payload_hash must be 32 bytes",
-			Alg:     algMLDSA65,
-			Stub:    true,
-		}
+	var r Result
+	if json.Unmarshal(out, &r) != nil {
+		return Result{Verdict: verifier.INDETERMINATE, Code: "E_PQC_UNAVAILABLE", Reason: "bad JSON from crate", Alg: algMLDSA65, Stub: false}
 	}
-	return Result{
-		Verdict: verifier.INDETERMINATE,
-		Reason:  stubReason,
-		Alg:     algMLDSA65,
-		Stub:    true,
-	}
+	r.Stub = false
+	r.Alg = algMLDSA65
+	return r
 }
 
-// Verify runs the frozen v1 verifier, then optionally the PQC-1 stub.
-// enablePQC does not change the v1 verdict, reason, or evidence semantics.
+// Verify runs the frozen v1 verifier, then optionally the PQC-1 path.
+// enablePQC does not change the v1 verdict, code, reason, or evidence semantics.
 func Verify(data []byte, enablePQC bool) Combined {
 	v1 := verifier.VerifyJSON(data)
 	out := Combined{

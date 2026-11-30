@@ -1,0 +1,12 @@
+{
+  "verdict": "PASS",
+  "code": "OK",
+  "reason": "valid",
+  "pqc": {
+    "verdict": "FAIL",
+    "code": "E_PQC_SIG_FAIL",
+    "reason": "ML-DSA-65 signature verification failed",
+    "alg": "ml-dsa-65",
+    "stub": false
+  }
+}

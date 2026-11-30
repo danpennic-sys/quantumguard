@@ -1,7 +1,7 @@
 # QuantumGuard — Marketing Hub
 
-**Status:** Source and `v1.0.0` are public. Operator Pack checkout is **not live**. Do not say "ready to buy" until a Stripe Payment Link actually charges the list price.  
-**Product truth:** v1 is classical (Ed25519), deterministic, offline. PQC is reserved, not shipped.
+**Status:** Source and `v1.0.0` are public. Operator Pack checkout is **live**. One-time link charges $490. Yearly link charges $1,495. Do not publish a list price the link does not charge.  
+**Product truth:** v1 is classical (Ed25519), deterministic, offline. Opt-in PQC path calls the real `qg-mldsa65` crate and does not change the v1 verdict. It is not a product quantum-resistance claim until a release process locks it.
 
 ---
 
@@ -63,7 +63,7 @@ Secondary:
 3. Public README links to purchase contact; private repo holds licensed assets.
 
 **Pricing (list)**  
-- Operator Pack single site: $490 one-time or $1,490/year  
+- Operator Pack single site: $490 one-time or $1,495/year  
 - Air-gap / site license: custom  
 Contact: danpennic@gmail.com
 
@@ -114,7 +114,7 @@ Everything else layers on top without breaking the invariants.
 |----------------|---------------------------------------------|----------|
 | GitHub public  | Open core + storefront section in README    | Done     |
 | GitHub private | Operator Pack license repo                  | Done     |
-| Stripe         | Checkout for Operator Pack                  | Next     |
+| Stripe         | Checkout for Operator Pack                  | Live     |
 | X / Twitter    | Post short announcement                     | High     |
 | LinkedIn       | Post longer version                         | Medium   |
 | Docs / blog    | Optional deeper write-up later              | Low      |
