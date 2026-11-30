@@ -9,6 +9,17 @@ Deterministic evidence verification. No network. No wall-clock. No external trus
 **v1 Status: FROZEN** (2026-09-09)  
 See `CONTRACT-v1.md` for the normative specification. Gaps board: `PATCHES.md`.
 
+## Pinning declaration (general)
+
+QuantumGuard commercial packs, Operator Packs, Seal products, and any artifact that claims independent re-verification are pinned to **QuantumGuard v1** (release `v1.0.0`, CONTRACT-v1).
+
+- The verifier binary used for paid work is a specific, immutable v1 build.
+- Artifacts re-verify only under that pinned v1 binary.
+- Later versions (v2+) are separate products. They do not validate, supersede, or silently upgrade v1 artifacts.
+- Open-core development may continue. The v1 tag and the signed v1 binary used in commercial fulfillment do not move.
+
+Buyers who require long-term re-verification stay on the v1 pin unless they explicitly purchase a migration.
+
 ## Contract v1 (frozen)
 
 ```json
@@ -100,13 +111,13 @@ Also see `docs/RTP.md` in this repo for a short pointer.
 
 Source and CONTRACT-v1 remain free (MIT OR Apache-2.0).
 
-**Operator Pack** adds signed binaries, air-gap runbooks, conformance kits, license files, and support under a commercial license.
+**Operator Pack** adds signed binaries, air-gap runbooks, conformance kits, license files, and support under a commercial license. All commercial fulfillment is pinned to QuantumGuard v1.
 
 - **Buy now (one-time):** [Operator Pack — single site](https://buy.stripe.com/5kQaEYc9AewBaJleoN0ZW01) — $490
 - **Buy now (yearly):** [Operator Pack — single site (annual)](https://buy.stripe.com/cNibJ24H8gEJcRteoN0ZW02) — $1,495/year
 - Private license repo (access after purchase): [danpennic-sys/quantumguard-operator](https://github.com/danpennic-sys/quantumguard-operator)
 - Contact / support: **danpennic@gmail.com**
-- Claims stay honest: no PQC, no network trust, no wall-clock inside the verifier
+- Claims stay honest: no PQC, no network trust, no wall-clock inside the verifier. Re-verification uses the pinned v1 binary only.
 
 See `MARKETING.md` and `docs/OPERATOR-PACK-CHECKOUT.md` for positioning and the fulfillment runbook.
 
@@ -118,6 +129,7 @@ See `MARKETING.md` and `docs/OPERATOR-PACK-CHECKOUT.md` for positioning and the 
 - Second verifier implementation
 - Built-in payment integration in this public repo
 - Domain geometry or kinematics (use RTP or other profiles)
+- Silent upgrade of v1 artifacts to later verifier versions
 
 ## License
 
