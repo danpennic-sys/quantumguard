@@ -35,6 +35,7 @@ CLI and HTTP encode the same envelope via `verifier/v2.Encode`.
 ```json
 {
   "verdict": "PASS",
+  "code": "OK",
   "reason": "valid",
   "pqc": null
 }
@@ -45,6 +46,7 @@ CLI and HTTP encode the same envelope via `verifier/v2.Encode`.
 ```json
 {
   "verdict": "PASS",
+  "code": "OK",
   "reason": "valid",
   "pqc": {
     "verdict": "INDETERMINATE",
@@ -55,9 +57,9 @@ CLI and HTTP encode the same envelope via `verifier/v2.Encode`.
 }
 ```
 
-- `verdict` and `reason` are **exactly** the v1 result from `verifier.VerifyJSON`.
+- `verdict`, `code`, and `reason` are **exactly** the v1 result from `verifier.VerifyJSON`.
 - `pqc` is JSON `null` when disabled.
-- `pqc` is an object when enabled. It never overwrites `verdict` / `reason`.
+- `pqc` is an object when enabled. It never overwrites `verdict`, `code`, or `reason`.
 - HTTP status and CLI exit code follow the **v1** verdict only.
 
 The frozen type `verifier.Result` is unchanged and does not contain `pqc`.

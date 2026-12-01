@@ -151,6 +151,7 @@ Combined output is defined by `CONTRACT-PQC-1.md`. Default (`pqc` disabled):
 ```json
 {
   "verdict": "PASS",
+  "code": "OK",
   "reason": "valid",
   "pqc": null
 }
