@@ -97,10 +97,10 @@ func TestPQCNeverChangesV1(t *testing.T) {
 			if direct.Verdict != tc.want {
 				t.Fatalf("v1 drifted: want %s got %s (%s)", tc.want, direct.Verdict, direct.Reason)
 			}
-			if off.Verdict != direct.Verdict || off.Reason != direct.Reason {
+			if off.Verdict != direct.Verdict || off.Code != direct.Code || off.Reason != direct.Reason {
 				t.Fatalf("disabled envelope changed v1: %+v vs %+v", off, direct)
 			}
-			if on.Verdict != direct.Verdict || on.Reason != direct.Reason {
+			if on.Verdict != direct.Verdict || on.Code != direct.Code || on.Reason != direct.Reason {
 				t.Fatalf("enabled envelope changed v1: %+v vs %+v", on, direct)
 			}
 			if off.PQC != nil {

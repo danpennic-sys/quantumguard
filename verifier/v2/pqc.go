@@ -82,6 +82,7 @@ func Verify(data []byte, enablePQC bool) Combined {
 	v1 := verifier.VerifyJSON(data)
 	out := Combined{
 		Verdict: v1.Verdict,
+		Code:    v1.Code,
 		Reason:  v1.Reason,
 		PQC:     nil,
 	}
