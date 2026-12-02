@@ -46,21 +46,20 @@ func loadV2(t *testing.T, name string) []byte {
 func TestVerifyPQC_UsesCanonicalBytes(t *testing.T) {
 	good := v2.VerifyPQC(load(t, "01_known_good.json"))
 	if good.Verdict != verifier.INDETERMINATE {
-		t.Fatalf("stub must be INDETERMINATE, got %s", good.Verdict)
+		t.Fatalf("expected INDETERMINATE (binary absent or incomplete), got %s", good.Verdict)
 	}
-	if good.Reason != "pqc-1 stub: ML-DSA-65 not implemented" {
-		t.Fatalf("unexpected stub reason: %s", good.Reason)
+	if good.Alg != "ml-dsa-65" || good.Stub {
+		t.Fatalf("real path metadata: alg=%s stub=%v", good.Alg, good.Stub)
 	}
-	if good.Alg != "ml-dsa-65" || !good.Stub {
-		t.Fatalf("stub metadata: alg=%s stub=%v", good.Alg, good.Stub)
-	}
+	// Real path requires qg-mldsa65-verify on PATH or QG_MLDSA65_BIN.
+	// When the binary is absent the result is INDETERMINATE with E_PQC_UNAVAILABLE.
 
 	incomplete := v2.VerifyPQC(load(t, "05_incomplete.json"))
 	if incomplete.Verdict != verifier.INDETERMINATE {
-		t.Fatalf("incomplete stub must be INDETERMINATE, got %s", incomplete.Verdict)
+		t.Fatalf("incomplete must be INDETERMINATE, got %s", incomplete.Verdict)
 	}
 	if incomplete.Reason == good.Reason {
-		t.Fatal("PQC stub did not consult canonical_bytes: incomplete and known-good share a reason")
+		t.Fatal("PQC path did not consult canonical_bytes: incomplete and known-good share a reason")
 	}
 	if wantPrefix := "canonical_bytes: "; len(incomplete.Reason) < len(wantPrefix) || incomplete.Reason[:len(wantPrefix)] != wantPrefix {
 		t.Fatalf("incomplete reason must be canonical_bytes-prefixed, got %q", incomplete.Reason)
@@ -72,7 +71,7 @@ func TestVerifyPQC_Deterministic(t *testing.T) {
 	a := v2.VerifyPQC(data)
 	b := v2.VerifyPQC(data)
 	if a != b {
-		t.Fatalf("PQC stub is not deterministic: %+v vs %+v", a, b)
+		t.Fatalf("PQC path is not deterministic: %+v vs %+v", a, b)
 	}
 }
 
@@ -98,10 +97,10 @@ func TestPQCNeverChangesV1(t *testing.T) {
 			if direct.Verdict != tc.want {
 				t.Fatalf("v1 drifted: want %s got %s (%s)", tc.want, direct.Verdict, direct.Reason)
 			}
-			if off.Verdict != direct.Verdict || off.Reason != direct.Reason {
+			if off.Verdict != direct.Verdict || off.Code != direct.Code || off.Reason != direct.Reason {
 				t.Fatalf("disabled envelope changed v1: %+v vs %+v", off, direct)
 			}
-			if on.Verdict != direct.Verdict || on.Reason != direct.Reason {
+			if on.Verdict != direct.Verdict || on.Code != direct.Code || on.Reason != direct.Reason {
 				t.Fatalf("enabled envelope changed v1: %+v vs %+v", on, direct)
 			}
 			if off.PQC != nil {
@@ -123,18 +122,6 @@ func TestGolden_DisabledNull(t *testing.T) {
 	want := loadV2(t, "pqc_disabled_golden.json")
 	if !bytes.Equal(buf.Bytes(), want) {
 		t.Fatalf("disabled golden drift\n got: %s\nwant: %s", buf.Bytes(), want)
-	}
-}
-
-func TestGolden_StubEnabled(t *testing.T) {
-	got := v2.Verify(load(t, "01_known_good.json"), true)
-	var buf bytes.Buffer
-	if err := v2.Encode(&buf, got); err != nil {
-		t.Fatal(err)
-	}
-	want := loadV2(t, "pqc_stub_golden.json")
-	if !bytes.Equal(buf.Bytes(), want) {
-		t.Fatalf("enabled golden drift\n got: %s\nwant: %s", buf.Bytes(), want)
 	}
 }
 

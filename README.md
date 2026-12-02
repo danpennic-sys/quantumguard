@@ -4,10 +4,21 @@ Deterministic evidence verification. No network. No wall-clock. No external trus
 
 **Operator Pages QuantumGuard.** This project is not QuantumGuard, Inc. (qguard.net) and not the unrelated QuantumGuardAI repository.
 
-**Claims card (v1):** Ed25519 only. One verifier. CLI and HTTP return only PASS, FAIL, or INDETERMINATE. The PQC track is a stub plus an unwired Rust crate. It is not a product claim. Release `v1.0.0` is the frozen drop. Operator Pack checkout is live.
+**Claims card (v1):** Ed25519 only. One verifier. CLI and HTTP return only PASS, FAIL, or INDETERMINATE. The opt-in PQC path (`--pqc` / `?pqc=true`) calls the real `qg-mldsa65` crate. It does not change the v1 verdict. It is not a product quantum-resistance claim until a release process locks it. Release `v1.0.0` is the frozen drop. Operator Pack checkout is live.
 
 **v1 Status: FROZEN** (2026-09-09)  
 See `CONTRACT-v1.md` for the normative specification. Gaps board: `PATCHES.md`.
+
+## Pinning declaration (general)
+
+QuantumGuard commercial packs, Operator Packs, Seal products, and any artifact that claims independent re-verification are pinned to **QuantumGuard v1** (release `v1.0.0`, CONTRACT-v1).
+
+- The verifier binary used for paid work is a specific, immutable v1 build.
+- Artifacts re-verify only under that pinned v1 binary.
+- Later versions (v2+) are separate products. They do not validate, supersede, or silently upgrade v1 artifacts.
+- Open-core development may continue. The v1 tag and the signed v1 binary used in commercial fulfillment do not move.
+
+Buyers who require long-term re-verification stay on the v1 pin unless they explicitly purchase a migration.
 
 ## Contract v1 (frozen)
 
@@ -59,7 +70,7 @@ go run ./cmd/qg-http &
 curl -s -X POST --data-binary @vectors/01_known_good.json http://localhost:8080/verify
 ```
 
-## Experimental: PQC-1 (opt-in stub)
+## Experimental: PQC-1 (opt-in real path)
 
 PQC-1 does **not** change v1. It is off by default (`pqc` is JSON `null`).
 
@@ -68,8 +79,7 @@ go run ./cmd/qg verify --pqc vectors/01_known_good.json
 curl -s -X POST --data-binary @vectors/01_known_good.json 'http://localhost:8080/verify?pqc=true'
 ```
 
-This path is a deterministic stub. It does not implement ML-DSA-65 and
-does not claim quantum resistance. See `CONTRACT-PQC-1.md`.
+This path calls the real `qg-mldsa65` crate. It does not claim quantum resistance until a release process locks it. See `CONTRACT-PQC-1.md`.
 
 ## Conformance vectors
 
@@ -101,13 +111,13 @@ Also see `docs/RTP.md` in this repo for a short pointer.
 
 Source and CONTRACT-v1 remain free (MIT OR Apache-2.0).
 
-**Operator Pack** adds signed binaries, air-gap runbooks, conformance kits, license files, and support under a commercial license.
+**Operator Pack** adds signed binaries, air-gap runbooks, conformance kits, license files, and support under a commercial license. All commercial fulfillment is pinned to QuantumGuard v1.
 
 - **Buy now (one-time):** [Operator Pack — single site](https://buy.stripe.com/5kQaEYc9AewBaJleoN0ZW01) — $490
-- **Buy now (yearly):** [Operator Pack — single site (annual)](https://buy.stripe.com/cNibJ24H8gEJcRteoN0ZW02) — $1,490/year
+- **Buy now (yearly):** [Operator Pack — single site (annual)](https://buy.stripe.com/cNibJ24H8gEJcRteoN0ZW02) — $1,495/year
 - Private license repo (access after purchase): [danpennic-sys/quantumguard-operator](https://github.com/danpennic-sys/quantumguard-operator)
 - Contact / support: **danpennic@gmail.com**
-- Claims stay honest: no PQC, no network trust, no wall-clock inside the verifier
+- Claims stay honest: no PQC, no network trust, no wall-clock inside the verifier. Re-verification uses the pinned v1 binary only.
 
 See `MARKETING.md` and `docs/OPERATOR-PACK-CHECKOUT.md` for positioning and the fulfillment runbook.
 
@@ -119,6 +129,7 @@ See `MARKETING.md` and `docs/OPERATOR-PACK-CHECKOUT.md` for positioning and the 
 - Second verifier implementation
 - Built-in payment integration in this public repo
 - Domain geometry or kinematics (use RTP or other profiles)
+- Silent upgrade of v1 artifacts to later verifier versions
 
 ## License
 
