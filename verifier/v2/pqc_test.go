@@ -138,3 +138,38 @@ func TestEncode_PQCNullJSON(t *testing.T) {
 		t.Fatalf("disabled pqc JSON must be null, got %s", raw["pqc"])
 	}
 }
+
+func TestVerifyPQC_PreservesCrateFailOnNonZeroExit(t *testing.T) {
+	dir := t.TempDir()
+	script := filepath.Join(dir, "qg-mldsa65-verify")
+	const body = "#!/bin/sh\nprintf '%s\\n' '{\"verdict\":\"FAIL\",\"code\":\"E_PQC_SIG_FAIL\",\"reason\":\"ML-DSA-65 signature verification failed\",\"alg\":\"ml-dsa-65\",\"stub\":false}'\nexit 1\n"
+	if err := os.WriteFile(script, []byte(body), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("QG_MLDSA65_BIN", script)
+
+	got := v2.VerifyPQC(load(t, "01_known_good.json"))
+	if got.Verdict != verifier.FAIL || got.Code != "E_PQC_SIG_FAIL" || got.Stub || got.Alg != "ml-dsa-65" {
+		t.Fatalf("exit 1 FAIL was not preserved: %+v", got)
+	}
+	direct := verifier.VerifyJSON(load(t, "01_known_good.json"))
+	on := v2.Verify(load(t, "01_known_good.json"), true)
+	if on.Verdict != direct.Verdict || on.Code != direct.Code || on.PQC == nil || on.PQC.Verdict != verifier.FAIL {
+		t.Fatalf("crate FAIL changed v1 or was dropped: v1=%+v envelope=%+v", direct, on)
+	}
+}
+
+func TestVerifyPQC_RefusesStubReport(t *testing.T) {
+	dir := t.TempDir()
+	script := filepath.Join(dir, "qg-mldsa65-verify")
+	const body = "#!/bin/sh\nprintf '%s\\n' '{\"verdict\":\"INDETERMINATE\",\"code\":\"E_PQC_STUB\",\"reason\":\"pqc-1 stub: ML-DSA-65 not implemented\",\"alg\":\"ml-dsa-65\",\"stub\":true}'\nexit 0\n"
+	if err := os.WriteFile(script, []byte(body), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("QG_MLDSA65_BIN", script)
+
+	got := v2.VerifyPQC(load(t, "01_known_good.json"))
+	if got.Verdict != verifier.INDETERMINATE || got.Code != "E_PQC_UNAVAILABLE" || got.Stub || got.Reason != "qg-mldsa65-verify reported stub" {
+		t.Fatalf("stub report was not refused: %+v", got)
+	}
+}
