@@ -3,6 +3,7 @@ package v2
 import (
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"io"
 	"os"
 	"os/exec"
@@ -38,8 +39,9 @@ const (
 
 // VerifyPQC calls the real qg-mldsa65-verify binary.
 // Message is only verifier.CanonicalBytes (32-byte payload_hash).
-// Missing binary or non-JSON output fails closed to INDETERMINATE.
-// stub is always false on this path.
+// A missing binary, unusable stdout, or a stub report fails closed to
+// INDETERMINATE with stub false. A crate FAIL (non-zero exit, valid JSON)
+// stays FAIL. This path does not change the v1 verdict.
 func VerifyPQC(data []byte) Result {
 	msg, err := verifier.CanonicalBytes(data)
 	if err != nil || len(msg) != 32 {
@@ -64,16 +66,52 @@ func VerifyPQC(data []byte) Result {
 	}
 	cmd := exec.Command(bin, "--pk", b.PublicKey, "--sig", b.Signature, "--hash", hex.EncodeToString(msg))
 	out, err := cmd.Output()
+	if r, ok := crateResult(out); ok && (err == nil || isExit(err)) {
+		return r
+	}
+	if stubReport(out) {
+		return Result{Verdict: verifier.INDETERMINATE, Code: "E_PQC_UNAVAILABLE", Reason: "qg-mldsa65-verify reported stub", Alg: algMLDSA65, Stub: false}
+	}
 	if err != nil {
 		return Result{Verdict: verifier.INDETERMINATE, Code: "E_PQC_UNAVAILABLE", Reason: "qg-mldsa65-verify: " + err.Error(), Alg: algMLDSA65, Stub: false}
 	}
+	return Result{Verdict: verifier.INDETERMINATE, Code: "E_PQC_UNAVAILABLE", Reason: "bad JSON from crate", Alg: algMLDSA65, Stub: false}
+}
+
+// crateResult accepts a real crate envelope. A stub report is refused so this
+// path cannot relabel it as a real verification.
+func crateResult(out []byte) (Result, bool) {
+	if len(out) == 0 {
+		return Result{}, false
+	}
 	var r Result
 	if json.Unmarshal(out, &r) != nil {
-		return Result{Verdict: verifier.INDETERMINATE, Code: "E_PQC_UNAVAILABLE", Reason: "bad JSON from crate", Alg: algMLDSA65, Stub: false}
+		return Result{}, false
+	}
+	switch r.Verdict {
+	case verifier.PASS, verifier.FAIL, verifier.INDETERMINATE:
+	default:
+		return Result{}, false
+	}
+	if r.Stub || (r.Alg != "" && r.Alg != algMLDSA65) {
+		return Result{}, false
 	}
 	r.Stub = false
 	r.Alg = algMLDSA65
-	return r
+	return r, true
+}
+
+func stubReport(out []byte) bool {
+	var r Result
+	if json.Unmarshal(out, &r) != nil {
+		return false
+	}
+	return r.Stub
+}
+
+func isExit(err error) bool {
+	var exitErr *exec.ExitError
+	return errors.As(err, &exitErr)
 }
 
 // Verify runs the frozen v1 verifier, then optionally the PQC-1 path.
