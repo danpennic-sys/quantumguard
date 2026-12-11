@@ -4,16 +4,12 @@
 package v2
 
 import (
-	"bytes"
-	"context"
 	"encoding/hex"
 	"encoding/json"
-	"errors"
 	"io"
 	"os"
-	"os/exec"
-	"time"
 
+	"quantumguard/internal/pqcbridge"
 	"quantumguard/verifier"
 )
 
@@ -77,15 +73,10 @@ func VerifyPQC(data []byte) Result {
 	if bin == "" {
 		bin = "qg-mldsa65-verify"
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, bin, "--pk", b.PublicKey, "--sig", b.Signature, "--hash", hex.EncodeToString(msg))
-	var stdout bytes.Buffer
-	cmd.Stdout = &limitedWriter{w: &stdout, n: 64 << 10}
-	cmd.Stderr = io.Discard
-	err = cmd.Run()
-	out := stdout.Bytes()
-	if r, ok := crateResult(out); ok && (err == nil || isExit(err)) {
+	// Process execution, timeout, and output caps live in pqcbridge so
+	// this package stays free of time/process imports (CI boundary gate).
+	out, exitNonZero, err := pqcbridge.Run(bin, "--pk", b.PublicKey, "--sig", b.Signature, "--hash", hex.EncodeToString(msg))
+	if r, ok := crateResult(out); ok && (err == nil || exitNonZero) {
 		// A PASS claim from a process that exited non-zero is not a PASS.
 		if r.Verdict == verifier.PASS && err != nil {
 			return Result{Verdict: verifier.INDETERMINATE, Code: "E_PQC_UNAVAILABLE", Reason: "qg-mldsa65-verify claimed PASS but exited non-zero", Alg: algMLDSA65, Stub: false}
@@ -132,11 +123,6 @@ func stubReport(out []byte) bool {
 	return r.Stub
 }
 
-func isExit(err error) bool {
-	var exitErr *exec.ExitError
-	return errors.As(err, &exitErr)
-}
-
 // Verify runs the frozen v1 verifier, then optionally the PQC-1 path.
 // enablePQC does not change the v1 verdict, code, reason, or evidence semantics.
 func Verify(data []byte, enablePQC bool) Combined {
@@ -159,24 +145,4 @@ func Encode(w io.Writer, c Combined) error {
 	enc := json.NewEncoder(w)
 	enc.SetIndent("", "  ")
 	return enc.Encode(c)
-}
-
-// limitedWriter caps captured subprocess output so a hostile or broken
-// verifier binary cannot exhaust memory.
-type limitedWriter struct {
-	w io.Writer
-	n int64
-}
-
-func (l *limitedWriter) Write(p []byte) (int, error) {
-	if l.n <= 0 {
-		return len(p), nil
-	}
-	if int64(len(p)) > l.n {
-		_, _ = l.w.Write(p[:l.n])
-		l.n = 0
-		return len(p), nil
-	}
-	l.n -= int64(len(p))
-	return l.w.Write(p)
 }
