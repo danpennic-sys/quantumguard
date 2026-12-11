@@ -54,20 +54,20 @@ Secondary:
 | Layer | Repo | Visibility | Role |
 |-------|------|------------|------|
 | Open core | [quantumguard](https://github.com/danpennic-sys/quantumguard) | Public | Source, CONTRACT-v1, vectors, CLI/HTTP |
-| Operator Pack | [quantumguard-operator](https://github.com/danpennic-sys/quantumguard-operator) | **Private** | Signed binaries, runbooks, LICENSE.json, support |
+| Operator Pack | [quantumguard-operator](https://github.com/danpennic-sys/quantumguard-operator) | Public (currently) | Release binaries + checksums, runbooks, LICENSE.json, support |
 
 **Fulfillment**
 
 1. Buyer pays (Stripe Checkout or invoice).
-2. Buyer gets GitHub collaborator access to `quantumguard-operator` **or** a signed tarball + `LICENSE.json`.
-3. Public README links to purchase contact; private repo holds licensed assets.
+2. Buyer gets the Operator Pack materials (tarball + `LICENSE.json`) and support. The `quantumguard-operator` repo is currently public, so do not sell exclusive repo access.
+3. Public README links to purchase contact; licensed materials are delivered to buyers.
 
 **Pricing (list)**  
 - Operator Pack single site: $490 one-time or $1,495/year  
 - Air-gap / site license: custom  
 Contact: danpennic@gmail.com
 
-See private repo `docs/STOREFRONT.md` for operational checklist.
+See `docs/OPERATOR-PACK-CHECKOUT.md` for the fulfillment runbook.
 
 ## 6. Short announcement (copy-paste)
 
@@ -83,7 +83,7 @@ No network. No wall-clock. No external trust.
 Contract is frozen. Tests are green.  
 PQC track (ML-DSA-65) is reserved, not invented.
 
-Operator Pack (signed binaries + air-gap runbooks): contact danpennic@gmail.com
+Operator Pack (release binaries with checksums + air-gap runbooks): contact danpennic@gmail.com
 
 → https://github.com/danpennic-sys/quantumguard
 
@@ -113,7 +113,7 @@ Everything else layers on top without breaking the invariants.
 | Channel        | Action                                      | Priority |
 |----------------|---------------------------------------------|----------|
 | GitHub public  | Open core + storefront section in README    | Done     |
-| GitHub private | Operator Pack license repo                  | Done     |
+| GitHub        | Operator Pack license repo (public for now) | Done     |
 | Stripe         | Checkout for Operator Pack                  | Live     |
 | X / Twitter    | Post short announcement                     | High     |
 | LinkedIn       | Post longer version                         | Medium   |
@@ -124,7 +124,7 @@ No paid ads until first design partners. Product is the proof.
 ## 9. Success signal for this push
 
 - Public repo clonable; `go test ./...` passes
-- Private Operator Pack repo structured and invite-ready
+- Operator Pack materials structured and deliverable; repo visibility decided explicitly
 - Announcement states only what is true
 - No one can honestly accuse the project of claiming PQC before it exists
 

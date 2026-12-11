@@ -65,5 +65,5 @@ qg-mldsa65-verify --pk-file pk.bin --sig-file sig.bin --bundle bundle.json
 
 - Real FIPS 204 path via `fips204` 0.5.0.
 - NIST ACVP evidence is in `tests/nist_acvp.rs` (recorded on `77a9205`, GitHub Actions run `42904351983`).
-- Not wired into the Go CLI or HTTP verifier.
-- The product `--pqc` path is still the deterministic stub. It does not claim quantum resistance.
+- Wired into the Go CLI/HTTP opt-in `--pqc` path since 2026-11-29 (external binary; missing binary fails closed to INDETERMINATE).
+- Current limit: v1 bundles carry Ed25519-sized fields, so PQC cannot PASS on a v1 bundle; no hybrid format yet. It does not claim quantum resistance.

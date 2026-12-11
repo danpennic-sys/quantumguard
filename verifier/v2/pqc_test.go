@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"quantumguard/verifier"
@@ -139,6 +140,25 @@ func TestEncode_PQCNullJSON(t *testing.T) {
 	}
 }
 
+// mldsaSizedBundle returns the known-good bundle with ML-DSA-65-sized
+// (zero-filled) public_key/signature fields, so VerifyPQC reaches the
+// external binary instead of stopping at the field-size pre-check.
+// The v1 verdict on this bundle is not PASS; only the PQC path is tested.
+func mldsaSizedBundle(t *testing.T) []byte {
+	t.Helper()
+	var b map[string]any
+	if err := json.Unmarshal(load(t, "01_known_good.json"), &b); err != nil {
+		t.Fatal(err)
+	}
+	b["public_key"] = strings.Repeat("00", 1952)
+	b["signature"] = strings.Repeat("00", 3309)
+	out, err := json.Marshal(b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return out
+}
+
 func TestVerifyPQC_PreservesCrateFailOnNonZeroExit(t *testing.T) {
 	dir := t.TempDir()
 	script := filepath.Join(dir, "qg-mldsa65-verify")
@@ -148,14 +168,16 @@ func TestVerifyPQC_PreservesCrateFailOnNonZeroExit(t *testing.T) {
 	}
 	t.Setenv("QG_MLDSA65_BIN", script)
 
-	got := v2.VerifyPQC(load(t, "01_known_good.json"))
+	got := v2.VerifyPQC(mldsaSizedBundle(t))
 	if got.Verdict != verifier.FAIL || got.Code != "E_PQC_SIG_FAIL" || got.Stub || got.Alg != "ml-dsa-65" {
 		t.Fatalf("exit 1 FAIL was not preserved: %+v", got)
 	}
+	// On a real v1 bundle the PQC fields are Ed25519-sized, so PQC stops
+	// at the size pre-check and v1 is untouched.
 	direct := verifier.VerifyJSON(load(t, "01_known_good.json"))
 	on := v2.Verify(load(t, "01_known_good.json"), true)
-	if on.Verdict != direct.Verdict || on.Code != direct.Code || on.PQC == nil || on.PQC.Verdict != verifier.FAIL {
-		t.Fatalf("crate FAIL changed v1 or was dropped: v1=%+v envelope=%+v", direct, on)
+	if on.Verdict != direct.Verdict || on.Code != direct.Code || on.PQC == nil || on.PQC.Verdict != verifier.INDETERMINATE || on.PQC.Code != "E_PQC_MALFORMED" {
+		t.Fatalf("PQC size pre-check changed v1 or was dropped: v1=%+v envelope=%+v", direct, on)
 	}
 }
 
@@ -168,7 +190,7 @@ func TestVerifyPQC_RefusesStubReport(t *testing.T) {
 	}
 	t.Setenv("QG_MLDSA65_BIN", script)
 
-	got := v2.VerifyPQC(load(t, "01_known_good.json"))
+	got := v2.VerifyPQC(mldsaSizedBundle(t))
 	if got.Verdict != verifier.INDETERMINATE || got.Code != "E_PQC_UNAVAILABLE" || got.Stub || got.Reason != "qg-mldsa65-verify reported stub" {
 		t.Fatalf("stub report was not refused: %+v", got)
 	}

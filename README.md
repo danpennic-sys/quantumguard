@@ -16,7 +16,7 @@ QuantumGuard commercial packs, Operator Packs, Seal products, and any artifact t
 - The verifier binary used for paid work is a specific, immutable v1 build.
 - Artifacts re-verify only under that pinned v1 binary.
 - Later versions (v2+) are separate products. They do not validate, supersede, or silently upgrade v1 artifacts.
-- Open-core development may continue. The v1 tag and the signed v1 binary used in commercial fulfillment do not move.
+- Open-core development may continue. The v1 tag and the pinned v1 binary used in commercial fulfillment do not move.
 
 Buyers who require long-term re-verification stay on the v1 pin unless they explicitly purchase a migration.
 
@@ -38,6 +38,8 @@ Buyers who require long-term re-verification stay on the v1 pin unless they expl
 | Condition                                         | Verdict        |
 |---------------------------------------------------|----------------|
 | Well-formed + hash matches + signature verifies   | `PASS`         |
+
+PASS proves the bundle is internally consistent under the public key embedded in it. It does not by itself prove signer identity — there is no trust anchor, registry, or key pinning in v1. Consumers who need identity must pin the expected public key out of band.
 | Well-formed but hash or signature wrong           | `FAIL`         |
 | Malformed / incomplete / unsupported version/alg  | `INDETERMINATE`|
 
@@ -79,7 +81,7 @@ go run ./cmd/qg verify --pqc vectors/01_known_good.json
 curl -s -X POST --data-binary @vectors/01_known_good.json 'http://localhost:8080/verify?pqc=true'
 ```
 
-This path calls the real `qg-mldsa65` crate. It does not claim quantum resistance until a release process locks it. See `CONTRACT-PQC-1.md`.
+This path calls the real `qg-mldsa65` crate when the `qg-mldsa65-verify` binary is installed; without it, PQC returns INDETERMINATE. Note the current limit: a v1 bundle carries Ed25519-sized key/signature fields, so PQC cannot return PASS on a v1 bundle — there is no hybrid bundle format yet. It does not claim quantum resistance until a release process locks it. See `CONTRACT-PQC-1.md` (stub-era contract; see its status update).
 
 ## Conformance vectors
 
@@ -111,11 +113,11 @@ Also see `docs/RTP.md` in this repo for a short pointer.
 
 Source and CONTRACT-v1 remain free (MIT OR Apache-2.0).
 
-**Operator Pack** adds signed binaries, air-gap runbooks, conformance kits, license files, and support under a commercial license. All commercial fulfillment is pinned to QuantumGuard v1.
+**Operator Pack** adds release binaries with SHA-256 checksums (currently unsigned — verify against `SHA256SUMS.txt`), air-gap runbooks, conformance kits, license files, and support under a commercial license. All commercial fulfillment is pinned to QuantumGuard v1.
 
 - **Buy now (one-time):** [Operator Pack — single site](https://buy.stripe.com/5kQaEYc9AewBaJleoN0ZW01) — $490
 - **Buy now (yearly):** [Operator Pack — single site (annual)](https://buy.stripe.com/cNibJ24H8gEJcRteoN0ZW02) — $1,495/year
-- Private license repo (access after purchase): [danpennic-sys/quantumguard-operator](https://github.com/danpennic-sys/quantumguard-operator)
+- License repo: [danpennic-sys/quantumguard-operator](https://github.com/danpennic-sys/quantumguard-operator) (currently public; purchase grants support and licensed materials, not exclusive repo access)
 - Contact / support: **danpennic@gmail.com**
 - Claims stay honest: no PQC, no network trust, no wall-clock inside the verifier. Re-verification uses the pinned v1 binary only.
 
