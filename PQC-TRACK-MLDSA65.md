@@ -1,5 +1,15 @@
 # PQC Track — ML-DSA-65 Initialization (v1 → PQC-1)
 
+> **Status update (2026-12-11):** This document records the stub-era contract and is
+> superseded in part. Since 2026-11-29 the opt-in `--pqc` / `?pqc=true` path calls the
+> real `qg-mldsa65-verify` binary when installed and fails closed to INDETERMINATE
+> when it is missing or reports a stub. Current limit: a v1 bundle carries
+> Ed25519-sized key/signature fields, so PQC cannot return PASS on a v1 bundle;
+> there is no hybrid bundle format yet, and the v2 PASS/FAIL golden fixtures are
+> not yet enforced by tests. PQC remains opt-in, off by default, and not a
+> product quantum-resistance claim. CONTRACT-v1 remains frozen and authoritative.
+
+
 **Status:** Initialized  
 **Date:** 2026-09-09  
 **Cadence:** Quiet. Deterministic. No drift.

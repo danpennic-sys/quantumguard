@@ -155,3 +155,17 @@ func TestHTTP_BitForBitEncode(t *testing.T) {
 		}
 	}
 }
+
+func TestHTTP_OversizedBodyRejected(t *testing.T) {
+	big := bytes.Repeat([]byte("x"), (1<<20)+1)
+	res, code := postVerify(t, "/verify?pqc=true", big)
+	if code != http.StatusRequestEntityTooLarge {
+		t.Fatalf("oversized body: want 413, got %d", code)
+	}
+	if res.Verdict != verifier.INDETERMINATE || res.Code != "E_BODY_TOO_LARGE" {
+		t.Fatalf("oversized body verdict: %+v", res)
+	}
+	if res.PQC == nil || res.PQC.Verdict != verifier.INDETERMINATE {
+		t.Fatalf("oversized body must not run PQC: %+v", res.PQC)
+	}
+}

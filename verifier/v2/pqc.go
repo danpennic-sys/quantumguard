@@ -1,12 +1,18 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Copyright (c) 2026 danpennic-sys
+
 package v2
 
 import (
+	"bytes"
+	"context"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io"
 	"os"
 	"os/exec"
+	"time"
 
 	"quantumguard/verifier"
 )
@@ -60,13 +66,30 @@ func VerifyPQC(data []byte) Result {
 		return Result{Verdict: verifier.INDETERMINATE, Code: "E_PQC_MALFORMED", Reason: "missing public_key or signature", Alg: algMLDSA65, Stub: false}
 	}
 
+	// ML-DSA-65 field sizes: 1952-byte public key, 3309-byte signature.
+	// A v1 bundle carries Ed25519-sized fields (32/64 bytes), so PQC
+	// cannot PASS on a v1 bundle; say so instead of spawning the binary.
+	if len(b.PublicKey) != 1952*2 || len(b.Signature) != 3309*2 {
+		return Result{Verdict: verifier.INDETERMINATE, Code: "E_PQC_MALFORMED", Reason: "public_key/signature are not ML-DSA-65 sized (v1 bundles carry Ed25519-sized fields; no hybrid format yet)", Alg: algMLDSA65, Stub: false}
+	}
+
 	bin := os.Getenv("QG_MLDSA65_BIN")
 	if bin == "" {
 		bin = "qg-mldsa65-verify"
 	}
-	cmd := exec.Command(bin, "--pk", b.PublicKey, "--sig", b.Signature, "--hash", hex.EncodeToString(msg))
-	out, err := cmd.Output()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, bin, "--pk", b.PublicKey, "--sig", b.Signature, "--hash", hex.EncodeToString(msg))
+	var stdout bytes.Buffer
+	cmd.Stdout = &limitedWriter{w: &stdout, n: 64 << 10}
+	cmd.Stderr = io.Discard
+	err = cmd.Run()
+	out := stdout.Bytes()
 	if r, ok := crateResult(out); ok && (err == nil || isExit(err)) {
+		// A PASS claim from a process that exited non-zero is not a PASS.
+		if r.Verdict == verifier.PASS && err != nil {
+			return Result{Verdict: verifier.INDETERMINATE, Code: "E_PQC_UNAVAILABLE", Reason: "qg-mldsa65-verify claimed PASS but exited non-zero", Alg: algMLDSA65, Stub: false}
+		}
 		return r
 	}
 	if stubReport(out) {
@@ -93,7 +116,7 @@ func crateResult(out []byte) (Result, bool) {
 	default:
 		return Result{}, false
 	}
-	if r.Stub || (r.Alg != "" && r.Alg != algMLDSA65) {
+	if r.Stub || r.Alg != algMLDSA65 {
 		return Result{}, false
 	}
 	r.Stub = false
@@ -136,4 +159,24 @@ func Encode(w io.Writer, c Combined) error {
 	enc := json.NewEncoder(w)
 	enc.SetIndent("", "  ")
 	return enc.Encode(c)
+}
+
+// limitedWriter caps captured subprocess output so a hostile or broken
+// verifier binary cannot exhaust memory.
+type limitedWriter struct {
+	w io.Writer
+	n int64
+}
+
+func (l *limitedWriter) Write(p []byte) (int, error) {
+	if l.n <= 0 {
+		return len(p), nil
+	}
+	if int64(len(p)) > l.n {
+		_, _ = l.w.Write(p[:l.n])
+		l.n = 0
+		return len(p), nil
+	}
+	l.n -= int64(len(p))
+	return l.w.Write(p)
 }

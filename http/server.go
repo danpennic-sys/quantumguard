@@ -44,17 +44,21 @@ func (s *Server) handleVerify(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
+	defer r.Body.Close()
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<20))
 	if err != nil {
-		out := v2.Combined{Verdict: verifier.INDETERMINATE, Reason: "failed to read body"}
+		// Oversized or unreadable body: reject outright. Never verify
+		// (or spawn the PQC binary on) silently truncated bytes.
+		out := v2.Combined{Verdict: verifier.INDETERMINATE, Code: "E_BODY_TOO_LARGE", Reason: "request body exceeds 1 MiB limit or could not be read"}
 		if pqcEnabled(r) {
-			p := v2.VerifyPQC(nil)
+			p := v2.Result{Verdict: verifier.INDETERMINATE, Code: "E_PQC_UNAVAILABLE", Reason: "not run: request body rejected", Alg: "ml-dsa-65", Stub: false}
 			out.PQC = &p
 		}
-		writeResult(w, out)
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusRequestEntityTooLarge)
+		_ = v2.Encode(w, out)
 		return
 	}
-	defer r.Body.Close()
 
 	result := v2.Verify(body, pqcEnabled(r))
 	writeResult(w, result)

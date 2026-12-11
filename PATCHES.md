@@ -6,7 +6,8 @@ The six v1 vectors were re-run through `qg verify`: 01 PASS, 02–04 FAIL, 05–
 2026-11-10: the PQC row below now records the unwired Rust NIST run. The 2026-10-28 Go check was not re-run for this note.
 2026-11-18: yearly checkout figure corrected from $1,490 to $1,495. Live link unit_amount is 149500 cents. The $490 one-time link (49000 cents) was re-read the same day and left unchanged.
 2026-11-22: those two live links were re-read. One-time is still 49000 cents USD. Yearly is still 149500 cents USD per year. No price was changed. The landing-site link that contains both items is recorded in `docs/OPERATOR-PACK-CHECKOUT.md`.
-2026-11-28: product `--pqc` path now calls the real `qg-mldsa65-verify` binary. Goldens locked to real PASS/FAIL. Not a product quantum-resistance claim until release locks it.
+2026-11-28: product `--pqc` path now calls the real `qg-mldsa65-verify` binary. Not a product quantum-resistance claim until release locks it.
+2026-12-11 correction: the v2 PASS/FAIL golden fixtures are not loaded by any test, so they are not locked/enforced yet; and PQC cannot PASS on a v1 bundle (Ed25519-sized fields, no hybrid format). Buyer-facing signed-binary/private-repo claims corrected in README/MARKETING; v1.0.0 binaries are unsigned with checksums and quantumguard-operator is currently public.
 
 ## Frozen / Done
 
