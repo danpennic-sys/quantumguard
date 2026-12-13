@@ -1,3 +1,5 @@
+> **SUPERSEDED 2026-12-12:** Pricing decided as Operator $49 / Command $149 / Agency $399 / Foundry $790, pay once. The $490/$1,495 Stripe links below are retired and must not be sent to buyers. Live links verified 2026-12-13: [Operator $49](https://buy.stripe.com/4gMcN6b5wcot9FhfsR0ZW0b) · [Command $149](https://buy.stripe.com/fZu14o5Lc4W1bNp5Sh0ZW09) · [Agency $399](https://buy.stripe.com/28E9AUflMgEJ3gT4Od0ZW0a) · [Foundry $790](https://buy.stripe.com/aFa9AUflM0FL7x9fsR0ZW07). Figures below are the historical record only.
+
 # Operator Pack checkout
 
 The seat. Not a verifier change. Do this in the Stripe Dashboard. Do not add a secret to this repo.
@@ -47,3 +49,4 @@ The public landing checkout is a third live link, `https://buy.stripe.com/dRmaEY
 - Do not move or delete tag `v1.0.0`.
 - Do not put `sk_live_`, `sk_test_`, or `whsec_` in git.
 - Do not describe the Rust `qg-mldsa65` crate as included in the pack.
+
