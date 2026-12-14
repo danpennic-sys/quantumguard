@@ -4,7 +4,7 @@ Deterministic evidence verification. No network. No wall-clock. No external trus
 
 **Operator Pages QuantumGuard.** This project is not QuantumGuard, Inc. (qguard.net) and not the unrelated QuantumGuardAI repository.
 
-**Claims card (v1):** Ed25519 only. One verifier. CLI and HTTP return only PASS, FAIL, or INDETERMINATE. The opt-in PQC path (`--pqc` / `?pqc=true`) calls the real `qg-mldsa65` crate. It does not change the v1 verdict. It is not a product quantum-resistance claim until a release process locks it. Release `v1.0.0` is the frozen drop. Operator Pack checkout is live.
+**Claims card (v1):** Ed25519 only. One verifier. CLI and HTTP return only PASS, FAIL, or INDETERMINATE. The opt-in PQC path (`--pqc` / `?pqc=true`) calls the real `qg-mldsa65` crate. It does not change the v1 verdict. It is not a product quantum-resistance claim until a release process locks it. Release `v1.0.0` is the frozen drop. Operator Pack pricing updated 2026-12-12; live checkout links verified 2026-12-13.
 
 **v1 Status: FROZEN** (2026-09-09)  
 See `CONTRACT-v1.md` for the normative specification. Gaps board: `PATCHES.md`.
@@ -115,8 +115,8 @@ Source and CONTRACT-v1 remain free (MIT OR Apache-2.0).
 
 **Operator Pack** adds release binaries with SHA-256 checksums (currently unsigned — verify against `SHA256SUMS.txt`), air-gap runbooks, conformance kits, license files, and support under a commercial license. All commercial fulfillment is pinned to QuantumGuard v1.
 
-- **Buy now (one-time):** [Operator Pack — single site](https://buy.stripe.com/5kQaEYc9AewBaJleoN0ZW01) — $490
-- **Buy now (yearly):** [Operator Pack — single site (annual)](https://buy.stripe.com/cNibJ24H8gEJcRteoN0ZW02) — $1,495/year
+- **Pricing (decided 2026-12-12):** Operator $49 / Command $149 / Agency $399 / Foundry $790, pay once. Free `qg verify` sits below the ladder.
+- **Checkout (live, verified 2026-12-13):** [Operator $49](https://buy.stripe.com/4gMcN6b5wcot9FhfsR0ZW0b) · [Command $149](https://buy.stripe.com/fZu14o5Lc4W1bNp5Sh0ZW09) · [Agency $399](https://buy.stripe.com/28E9AUflMgEJ3gT4Od0ZW0a) · [Foundry $790](https://buy.stripe.com/aFa9AUflM0FL7x9fsR0ZW07). Retired $490/$1,495 links must not be used.
 - License repo: [danpennic-sys/quantumguard-operator](https://github.com/danpennic-sys/quantumguard-operator) (currently public; purchase grants support and licensed materials, not exclusive repo access)
 - Contact / support: **danpennic@gmail.com**
 - Claims stay honest: no PQC, no network trust, no wall-clock inside the verifier. Re-verification uses the pinned v1 binary only.
@@ -141,3 +141,4 @@ Licensed under either of
 - MIT license ([LICENSE-MIT](LICENSE-MIT))
 
 at your option.
+

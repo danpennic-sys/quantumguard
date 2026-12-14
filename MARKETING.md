@@ -1,6 +1,6 @@
 # QuantumGuard — Marketing Hub
 
-**Status:** Source and `v1.0.0` are public. Operator Pack checkout is **live**. One-time link charges $490. Yearly link charges $1,495. Do not publish a list price the link does not charge.  
+**Status:** Source and `v1.0.0` are public. Pricing decided 2026-12-12: Operator $49 / Command $149 / Agency $399 / Foundry $790, pay once. Live checkout links verified 2026-12-13; retired $490/$1,495 links must not be used. Do not publish a list price a link does not charge.  
 **Product truth:** v1 is classical (Ed25519), deterministic, offline. Opt-in PQC path calls the real `qg-mldsa65` crate and does not change the v1 verdict. It is not a product quantum-resistance claim until a release process locks it.
 
 ---
@@ -63,7 +63,8 @@ Secondary:
 3. Public README links to purchase contact; licensed materials are delivered to buyers.
 
 **Pricing (list)**  
-- Operator Pack single site: $490 one-time or $1,495/year  
+- Operator $49 / Command $149 / Agency $399 / Foundry $790, pay once
+- Checkout: [Operator $49](https://buy.stripe.com/4gMcN6b5wcot9FhfsR0ZW0b) · [Command $149](https://buy.stripe.com/fZu14o5Lc4W1bNp5Sh0ZW09) · [Agency $399](https://buy.stripe.com/28E9AUflMgEJ3gT4Od0ZW0a) · [Foundry $790](https://buy.stripe.com/aFa9AUflM0FL7x9fsR0ZW07)  
 - Air-gap / site license: custom  
 Contact: danpennic@gmail.com
 
@@ -132,3 +133,4 @@ No paid ads until first design partners. Product is the proof.
 
 **Discipline:** Marketing must lag the product.  
 Never sell the future track as present capability.
+
