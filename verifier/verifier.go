@@ -89,15 +89,9 @@ func VerifyJSON(data []byte) Result {
 		return Result{Verdict: INDETERMINATE, Code: CodeMalformedEncoding, Reason: "JSON exceeds size limit"}
 	}
 
-	dec := json.NewDecoder(bytes.NewReader(data))
-	dec.DisallowUnknownFields()
-
-	var b Bundle
-	if err := dec.Decode(&b); err != nil {
-		return Result{Verdict: INDETERMINATE, Code: CodeMalformedJSON, Reason: "malformed JSON"}
-	}
-	if dec.More() {
-		return Result{Verdict: INDETERMINATE, Code: CodeMalformedJSON, Reason: "trailing data after JSON"}
+	b, err := parseBundleStrict(data)
+	if err != nil {
+		return Result{Verdict: INDETERMINATE, Code: CodeMalformedJSON, Reason: "malformed JSON: " + err.Error()}
 	}
 	return Verify(b)
 }
@@ -135,8 +129,11 @@ func Verify(b Bundle) Result {
 	}
 
 	payload, err := base64.StdEncoding.DecodeString(b.Payload)
-	if err != nil {
-		return Result{Verdict: INDETERMINATE, Code: CodeMalformedEncoding, Reason: "payload is not valid base64"}
+	if err != nil || base64.StdEncoding.EncodeToString(payload) != b.Payload {
+		// Canonical base64 only: no embedded whitespace/newlines and no
+		// non-canonical trailing bits (e.g. "eB==" for "x"). One payload,
+		// one encoding; CONTRACT-v1 bytes unchanged for valid bundles.
+		return Result{Verdict: INDETERMINATE, Code: CodeMalformedEncoding, Reason: "payload is not canonical base64"}
 	}
 	if len(payload) > maxPayloadBytes {
 		return Result{Verdict: INDETERMINATE, Code: CodeMalformedEncoding, Reason: "payload exceeds size limit"}
@@ -165,4 +162,63 @@ func isLowerHex(s string) bool {
 		}
 	}
 	return true
+}
+
+// parseBundleStrict parses a bundle object rejecting what encoding/json
+// struct decoding silently accepts: duplicate keys (last-wins),
+// case-variant field names ("VERSION" binding version), unknown fields,
+// and non-string values. Exact CONTRACT-v1 field names only. Missing
+// fields are left empty for Verify/CanonicalBytes to judge.
+func parseBundleStrict(data []byte) (Bundle, error) {
+	dec := json.NewDecoder(bytes.NewReader(data))
+	tok, err := dec.Token()
+	if err != nil {
+		return Bundle{}, err
+	}
+	if d, ok := tok.(json.Delim); !ok || d != '{' {
+		return Bundle{}, fmt.Errorf("bundle must be a JSON object")
+	}
+	var b Bundle
+	seen := map[string]bool{}
+	for dec.More() {
+		ktok, err := dec.Token()
+		if err != nil {
+			return Bundle{}, err
+		}
+		key, ok := ktok.(string)
+		if !ok {
+			return Bundle{}, fmt.Errorf("object key must be a string")
+		}
+		if seen[key] {
+			return Bundle{}, fmt.Errorf("duplicate field %q", key)
+		}
+		seen[key] = true
+		var dst *string
+		switch key {
+		case "version":
+			dst = &b.Version
+		case "payload":
+			dst = &b.Payload
+		case "payload_hash":
+			dst = &b.PayloadHash
+		case "signature":
+			dst = &b.Signature
+		case "public_key":
+			dst = &b.PublicKey
+		case "alg":
+			dst = &b.Alg
+		default:
+			return Bundle{}, fmt.Errorf("unknown field %q", key)
+		}
+		if err := dec.Decode(dst); err != nil {
+			return Bundle{}, fmt.Errorf("field %q must be a string", key)
+		}
+	}
+	if _, err := dec.Token(); err != nil { // closing }
+		return Bundle{}, err
+	}
+	if dec.More() {
+		return Bundle{}, fmt.Errorf("trailing data after JSON")
+	}
+	return b, nil
 }
