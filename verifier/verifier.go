@@ -148,6 +148,9 @@ func Verify(b Bundle) Result {
 		return Result{Verdict: FAIL, Code: CodeHashMismatch, Reason: "payload_hash does not match SHA-256 of payload"}
 	}
 
+	if !strictKeyAndSigOK(pub, sig) {
+		return Result{Verdict: FAIL, Code: CodeSigFail, Reason: "degenerate or non-canonical Ed25519 key/signature rejected"}
+	}
 	if !ed25519.Verify(ed25519.PublicKey(pub), payloadHash, sig) {
 		return Result{Verdict: FAIL, Code: CodeSigFail, Reason: "signature verification failed"}
 	}
