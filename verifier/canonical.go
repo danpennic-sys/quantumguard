@@ -5,8 +5,9 @@ package verifier
 
 import (
 	"crypto/sha256"
+	"crypto/subtle"
+	"encoding/base64"
 	"encoding/hex"
-	"encoding/json"
 	"fmt"
 	"strings"
 )
@@ -17,9 +18,13 @@ import (
 //
 // No alternate message construction is permitted (PQC-TRACK Rule 3).
 func CanonicalBytes(data []byte) ([]byte, error) {
-	var b Bundle
-	if err := json.Unmarshal(data, &b); err != nil {
-		return nil, fmt.Errorf("malformed JSON")
+	// Same strictness as v1 VerifyJSON (red-team R8): no duplicate or
+	// case-variant or unknown fields, so PQC cannot be PASS-shaped on a
+	// bundle v1 parses differently. Version/alg/signature sizes are not
+	// judged here: the PQC path carries ML-DSA-sized fields.
+	b, err := parseBundleStrict(data)
+	if err != nil {
+		return nil, fmt.Errorf("malformed JSON: %w", err)
 	}
 	return b.CanonicalBytes()
 }
@@ -29,12 +34,25 @@ func (b Bundle) CanonicalBytes() ([]byte, error) {
 	if strings.TrimSpace(b.PayloadHash) == "" {
 		return nil, fmt.Errorf("missing payload_hash")
 	}
+	if len(b.PayloadHash) != hexHashLen || !isLowerHex(b.PayloadHash) {
+		return nil, fmt.Errorf("payload_hash must be lowercase hex of %d bytes", sha256.Size)
+	}
 	payloadHash, err := hex.DecodeString(b.PayloadHash)
 	if err != nil {
 		return nil, fmt.Errorf("payload_hash is not valid hex")
 	}
-	if len(payloadHash) != sha256.Size {
-		return nil, fmt.Errorf("payload_hash must be %d bytes, got %d", sha256.Size, len(payloadHash))
+	// Payload/hash agreement: canonical base64 payload whose SHA-256 is
+	// the claimed hash, exactly as v1 requires before PASS.
+	if strings.TrimSpace(b.Payload) == "" {
+		return nil, fmt.Errorf("missing payload")
+	}
+	payload, err := base64.StdEncoding.DecodeString(b.Payload)
+	if err != nil || base64.StdEncoding.EncodeToString(payload) != b.Payload {
+		return nil, fmt.Errorf("payload is not canonical base64")
+	}
+	computed := sha256.Sum256(payload)
+	if subtle.ConstantTimeCompare(computed[:], payloadHash) != 1 {
+		return nil, fmt.Errorf("payload_hash does not match SHA-256 of payload")
 	}
 	return payloadHash, nil
 }
