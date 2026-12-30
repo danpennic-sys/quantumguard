@@ -9,6 +9,9 @@ The six v1 vectors were re-run through `qg verify`: 01 PASS, 02–04 FAIL, 05–
 2026-11-28: product `--pqc` path now calls the real `qg-mldsa65-verify` binary. Not a product quantum-resistance claim until release locks it.
 2026-12-11 correction: the v2 PASS/FAIL golden fixtures are not loaded by any test, so they are not locked/enforced yet; and PQC cannot PASS on a v1 bundle (Ed25519-sized fields, no hybrid format). Buyer-facing signed-binary/private-repo claims corrected in README/MARKETING; v1.0.0 binaries are unsigned with checksums and quantumguard-operator is currently public.
 
+2026-12-16 correction (OP-WO-000001): the $490 one-time and $1,495/year Operator Pack checkout links recorded below are SUPERSEDED / RETIRED for new buyers. Current pricing is the pay-once ladder: Operator $49 / Command $149 / Agency $399 / Foundry $790. Do not present the retired links below as current checkout.
+2026-12-16 correction (OP-WO-000002): v2 golden fixtures under vectors/v2/ are loaded and byte-checked by verifier/v2/golden_fixtures_test.go. They lock envelope format/values only; they are not a PQC product claim and a v1 bundle still cannot get PQC PASS.
+
 ## Frozen / Done
 
 | Item                              | Status      |
@@ -23,8 +26,8 @@ The six v1 vectors were re-run through `qg verify`: 01 PASS, 02–04 FAIL, 05–
 | v1 → v2 Upgrade Contract          | **WRITTEN** |
 | Tagged release `v1.0.0`           | **DONE** (published 2026-09-28). Unsigned binaries + `SHA256SUMS.txt`. Not HSM-signed. Do not move this tag. |
 | Go CI on `main`                   | **DONE** (`.github/workflows/ci.yml`). Node publish workflow removed 2026-10-26. |
-| Operator Pack checkout (one-time) | **LIVE** — https://buy.stripe.com/5kQaEYc9AewBaJleoN0ZW01 ($490) |
-| Operator Pack checkout (yearly)   | **LIVE** — https://buy.stripe.com/cNibJ24H8gEJcRteoN0ZW02 ($1,495/year) |
+| Operator Pack checkout (one-time) | **SUPERSEDED / RETIRED** — historical link https://buy.stripe.com/5kQaEYc9AewBaJleoN0ZW01 ($490); not current checkout, see 2026-12-16 correction above |
+| Operator Pack checkout (yearly)   | **SUPERSEDED / RETIRED** — historical link https://buy.stripe.com/cNibJ24H8gEJcRteoN0ZW02 ($1,495/year); not current checkout, see 2026-12-16 correction above |
 
 Normative docs:
 - `CONTRACT-v1.md`
@@ -47,7 +50,7 @@ Normative docs:
 | `CONTRACT-PQC-1.md`               | WRITTEN               |
 | `verifier/v2` package             | REAL PATH SHIPPED     |
 | CLI `--pqc` / HTTP `?pqc=true`    | SHIPPED (opt-in real) |
-| Envelope goldens (`vectors/v2`)   | REAL PASS/FAIL LOCKED |
+| Envelope goldens (`vectors/v2`)   | Loaded + byte-checked by `verifier/v2/golden_fixtures_test.go` (OP-WO-000002); envelope format/values only, not a PQC product claim |
 | filippo.io/mldsa integration      | NOT STARTED           |
 | Actual ML-DSA-65 verification     | Product `--pqc` path calls `qg-mldsa65-verify`. NIST ACVP in `rust/qg-mldsa65`. Not a product quantum-resistance claim until release locks it. |
 
